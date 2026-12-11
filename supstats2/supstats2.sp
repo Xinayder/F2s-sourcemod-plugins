@@ -321,6 +321,8 @@ void FinalizePluginInitialization() {
 	HookEvent("player_chargedeployed", EventPre_player_chargedeployed, EventHookMode_Pre);
 	HookEvent("player_chargedeployed", Event_player_chargedeployed);
 
+	HookEventEx("vip_assigned", Event_Tf2cVipAssigned);
+
 	AddCommandListener(Listener_Pause, "pause");
 	AddCommandListener(Listener_Pause, "setpause");
 	AddCommandListener(Listener_Pause, "unpause");
@@ -1268,6 +1270,21 @@ public Action TF2_CalcIsAttackCritical(int attacker, int weapon, char[] weaponna
 	}
 	
 	return Plugin_Continue;
+}
+
+public void Event_Tf2cVipAssigned(Event event, const char[] name, bool dontBroadcast) {
+	char playerStr[256];
+
+	int client = GetClientOfUserId(event.GetInt("userid"));
+
+	if (!IsRealPlayer(client))
+		return; // eg. SourceTV
+
+	for (int i = 0; i < MAXSTICKIES; i++)
+		g_iStickyId[client][i] = 0;
+
+	GetPlayerLogStr(client, playerStr, sizeof(playerStr));
+	LogToGame("\"%s\" changed role to \"%s\"", playerStr, g_sClassNamesLower[TF2_GetPlayerClass(client)];
 }
 
 
